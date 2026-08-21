@@ -1,0 +1,107 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  STUDENT
+  TEACHER
+  ADMIN
+}
+
+model User {
+  id           Int                 @id @default(autoincrement())
+  name         String
+  email        String              @unique
+  passwordHash String
+  role         Role                @default(STUDENT)
+  createdAt    DateTime            @default(now())
+  attempts     ExperimentAttempt[]
+}
+
+model Experiment {
+  id          Int                 @id @default(autoincrement())
+  slug        String              @unique
+  title       String
+  category    String
+  difficulty  String
+  durationMin Int
+  objective   String              @db.Text
+  theory      String              @db.Text
+  safetyNotes String              @db.Text
+  apparatus   Json
+  chemicals   Json
+  config      Json
+  createdAt   DateTime            @default(now())
+  attempts    ExperimentAttempt[]
+}
+
+model ExperimentAttempt {
+  id           Int         @id @default(autoincrement())
+  user         User        @relation(fields: [userId], references: [id])
+  userId       Int
+  experiment   Experiment  @relation(fields: [experimentId], references: [id])
+  experimentId Int
+  status       String      @default("in_progress")
+  trueValue    Float
+  startedAt    DateTime    @default(now())
+  completedAt  DateTime?
+  durationSec  Int?
+  actions      LabAction[]
+  trials       Trial[]
+  observation  Observation?
+  score        Score?
+}
+
+model LabAction {
+  id        Int                @id @default(autoincrement())
+  attempt   ExperimentAttempt  @relation(fields: [attemptId], references: [id])
+  attemptId Int
+  type      String
+  detail    String             @db.Text
+  createdAt DateTime           @default(now())
+}
+
+model Trial {
+  id             Int                @id @default(autoincrement())
+  attempt        ExperimentAttempt  @relation(fields: [attemptId], references: [id])
+  attemptId      Int
+  index          Int
+  initialReading Float
+  finalReading   Float
+  titre          Float
+  hadIndicator   Boolean            @default(true)
+  overshot       Boolean            @default(false)
+  createdAt      DateTime           @default(now())
+}
+
+model Observation {
+  id                   Int                @id @default(autoincrement())
+  attempt              ExperimentAttempt  @relation(fields: [attemptId], references: [id])
+  attemptId            Int                @unique
+  initialObs           String             @db.Text
+  colorChange          String             @db.Text
+  conclusion           String             @db.Text
+  studentConcentration Float?
+  updatedAt            DateTime           @updatedAt
+}
+
+model Score {
+  id                Int                @id @default(autoincrement())
+  attempt           ExperimentAttempt  @relation(fields: [attemptId], references: [id])
+  attemptId         Int                @unique
+  total             Int
+  procedure         Float
+  accuracy          Float
+  safety            Float
+  observations      Float
+  calculations      Float
+  finalResult       Float
+  mistakes          Json
+  safetyViolations  Int                @default(0)
+  createdAt         DateTime           @default(now())
+}

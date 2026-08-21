@@ -1,0 +1,14 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body { background-color: #0d1a1c; }
+
+.card {
+  background: #132427;
+  border: 1px solid #24393d;
+  border-radius: 10px;
+}
+
+.toast-warn { border-color: rgba(233,169,74,0.5); color: #e9a94a; background: rgba(233,169,74,0.06); }
+.toast-error { border-color: rgba(232,115,95,0.5); color: #e8735f; background: rgba(232,115,95,0.06); }
