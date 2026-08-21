@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type TouchEvent } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api/client';
 import { currentPH, flaskColor, concentrationFromTitre } from '../lib/chemistry';
@@ -241,8 +241,8 @@ export default function Lab() {
                 onMouseDown={startTap}
                 onMouseUp={stopTap}
                 onMouseLeave={stopTap}
-                onTouchStart={(e) => { e.preventDefault(); startTap(); }}
-                onTouchEnd={(e) => { e.preventDefault(); stopTap(); }}
+                onTouchStart={(e: TouchEvent<HTMLButtonElement>) => { e.preventDefault(); startTap(); }}
+                onTouchEnd={(e: TouchEvent<HTMLButtonElement>) => { e.preventDefault(); stopTap(); }}
               >
                 Hold to open tap
               </CtrlBtn>
